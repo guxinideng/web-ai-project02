@@ -1,0 +1,17 @@
+# Maven
+target/
+
+# IntelliJ IDEA
+.idea/
+*.iml
+out/
+
+# macOS
+.DS_Store
+
+# 日志
+logs/
+*.log
+
+# 含数据库密码，不提交（照 application.yaml.example 自己建）
+tlias-web-management/src/main/resources/application.yaml

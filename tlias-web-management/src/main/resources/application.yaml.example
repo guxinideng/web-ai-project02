@@ -1,0 +1,15 @@
+spring:
+  application:
+    name: tlias-web-management
+
+  datasource:
+    url: jdbc:mysql://localhost:3307/tlias-ai
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: javauser
+    password: 你的数据库密码
+    type: com.alibaba.druid.pool.DruidDataSource
+
+mybatis:
+  configuration:
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+    map-underscore-to-camel-case: true

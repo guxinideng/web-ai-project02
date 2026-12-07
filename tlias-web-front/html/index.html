@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tlias 部门管理</title>
+<style>
+  :root { --bg:#f5f6f4; --card:#fff; --text:#1f2a24; --muted:#6b756f; --line:#e3e6e3; --accent:#1f6b52; --err:#b42318; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#151816; --card:#1e2220; --text:#e6ebe8; --muted:#9aa39e; --line:#2e3431; --accent:#5fbf98; --err:#ff8a80; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.6 -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; }
+  header { padding:20px 32px; border-bottom:1px solid var(--line); background:var(--card); }
+  header h1 { margin:0; font-size:20px; }
+  main { max-width:960px; margin:28px auto; padding:0 16px; }
+  .bar { display:flex; align-items:center; gap:12px; margin-bottom:14px; }
+  .bar h2 { margin:0; font-size:17px; flex:1; }
+  button { border:0; border-radius:8px; padding:8px 16px; background:var(--accent); color:#fff; font-size:14px; cursor:pointer; }
+  button:disabled { opacity:.5; cursor:default; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+  table { width:100%; border-collapse:collapse; }
+  th, td { padding:12px 16px; text-align:left; border-bottom:1px solid var(--line); }
+  th { color:var(--muted); font-weight:500; font-size:13px; }
+  tr:last-child td { border-bottom:0; }
+  .tip { padding:28px 16px; text-align:center; color:var(--muted); }
+  .tip.err { color:var(--err); }
+  .raw { margin-top:18px; font-size:13px; color:var(--muted); }
+  pre { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:12px; overflow:auto; max-height:260px; }
+</style>
+</head>
+<body>
+<header><h1>Tlias 智能学习辅助系统</h1></header>
+<main>
+  <div class="bar">
+    <h2>部门管理</h2>
+    <button id="reload">刷新</button>
+  </div>
+  <div class="card">
+    <table>
+      <thead><tr><th>序号</th><th>部门名称</th><th>最后修改时间</th></tr></thead>
+      <tbody id="rows"><tr><td colspan="3" class="tip">加载中…</td></tr></tbody>
+    </table>
+  </div>
+  <details class="raw">
+    <summary>查看后端返回的原始数据</summary>
+    <p>请求地址：<code>GET /api/depts</code>（Nginx 去掉 /api 后转给后端的 <code>/depts</code>）</p>
+    <pre id="raw">还没有数据</pre>
+  </details>
+</main>
+<script>
+const rows = document.getElementById('rows');
+const raw = document.getElementById('raw');
+const btn = document.getElementById('reload');
+
+// 后端 LocalDateTime 返回 "2024-10-09T15:24:39" 这种格式,把 T 换成空格
+const fmt = t => t ? String(t).replace('T', ' ').slice(0, 19) : '';
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const tip = (text, err) => rows.innerHTML = `<tr><td colspan="3" class="tip${err ? ' err' : ''}">${esc(text)}</td></tr>`;
+
+async function load() {
+  btn.disabled = true;
+  tip('加载中…');
+  try {
+    const res = await fetch('/api/depts');
+    const text = await res.text();
+    raw.textContent = `HTTP ${res.status}\n\n${text}`;
+    if (!res.ok) {
+      tip(res.status === 502 ? '连不上后端(502):Spring Boot 启动了吗?端口是 8080 吗?' : `请求失败:HTTP ${res.status}`, true);
+      return;
+    }
+    const result = JSON.parse(text);           // Result: { code, msg, data }
+    if (result.code !== 1) { tip('后端返回失败:' + (result.msg || '未知错误'), true); return; }
+    const list = result.data || [];
+    if (!list.length) { tip('还没有部门数据'); return; }
+    rows.innerHTML = list.map((d, i) =>
+      `<tr><td>${i + 1}</td><td>${esc(d.name)}</td><td>${esc(fmt(d.updateTime))}</td></tr>`).join('');
+  } catch (e) {
+    tip('出错了:' + e.message, true);
+  } finally {
+    btn.disabled = false;
+  }
+}
+btn.onclick = load;
+load();
+</script>
+</body>
+</html>

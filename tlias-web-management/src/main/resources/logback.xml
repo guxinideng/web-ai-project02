@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+    <!-- 日志文件存放目录:项目根目录下的 logs 文件夹(从 IDEA 启动时,工作目录就是项目根目录) -->
+    <property name="LOG_DIR" value="logs"/>
+
+    <!-- 输出格式:
+         %d 时间  %thread 线程名  %-5level 级别(左对齐占5格)
+         %logger{50} 类名(最长50字符)  %msg 日志内容  %n 换行 -->
+    <property name="PATTERN" value="%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{50} - %msg%n"/>
+
+    <!-- 1. 控制台输出 -->
+    <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>${PATTERN}</pattern>
+            <charset>UTF-8</charset>
+        </encoder>
+    </appender>
+
+    <!-- 2. 文件输出:按天 + 按大小滚动 -->
+    <appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <!-- 当天正在写的文件 -->
+        <file>${LOG_DIR}/tlias.log</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+            <!-- 过了零点或单个文件超过 maxFileSize,就归档成 tlias-2026-12-04.0.log 这种名字 -->
+            <fileNamePattern>${LOG_DIR}/tlias-%d{yyyy-MM-dd}.%i.log</fileNamePattern>
+            <maxFileSize>10MB</maxFileSize>
+            <!-- 最多保留 30 天 -->
+            <maxHistory>30</maxHistory>
+            <!-- 所有日志文件加起来最多 1GB,超过就删最旧的 -->
+            <totalSizeCap>1GB</totalSizeCap>
+        </rollingPolicy>
+        <encoder>
+            <pattern>${PATTERN}</pattern>
+            <charset>UTF-8</charset>
+        </encoder>
+    </appender>
+
+    <!-- 日志级别(从低到高):TRACE < DEBUG < INFO < WARN < ERROR
+         设为 INFO 表示只输出 INFO 及以上;想看更细的改成 DEBUG,想全关改成 OFF -->
+    <root level="INFO">
+        <appender-ref ref="STDOUT"/>
+        <appender-ref ref="FILE"/>
+    </root>
+</configuration>
