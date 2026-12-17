@@ -23,6 +23,7 @@ public class DeptController {
         List<Dept> deptlist = deptService.list();
         return Result.success(deptlist);
     }
+
 //    @DeleteMapping("/depts")
 //    public Result delete(@RequestParam("id") Integer idByte){
 //        System.out.println("删除ID："+idByte);
